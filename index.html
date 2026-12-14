@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parcel Pick • Shipping desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#151f38;font:15px/1.5 system-ui}main,nav{width:min(990px,92%);margin:auto}header{background:white;border-bottom:1px solid #dee2ec}nav,section,.row,.flex{display:flex;align-items:center;justify-content:space-between;gap:14px}nav{height:72px}strong{font-size:21px;letter-spacing:-1px}strong span{color:#3453de}a{color:#394b74}small,label,.muted{color:#586681;font-size:13px}h1{font-size:clamp(29px,4vw,40px);letter-spacing:-1.6px;margin:36px 0 4px}p{margin:0 0 24px}section{background:#263fc2;color:white;padding:25px 30px;border-radius:18px;background-image:radial-gradient(#ffffff22 1px,transparent 1px);background-size:13px 13px}section small{color:#e2e8ff}section b{font-size:24px;display:block}svg{width:25%;max-width:205px}article,aside{background:white;border:1px solid #dfe3ed;border-radius:18px;padding:23px}main>div{display:grid;grid-template-columns:1.8fr 1fr;gap:20px;margin:20px 0}h2{font-size:19px;letter-spacing:-.5px;margin:0}select,button{font:inherit;font-weight:600;border:1px solid #ccd3e2;padding:9px;border-radius:9px;background:white;color:inherit;cursor:pointer}.row{padding:16px 10px;border-top:1px solid #e3e6ef;gap:12px}.row div{flex:1}.row small{display:block}.best{background:#eef3ff;border-radius:10px;color:#223ec4;border:1px solid #b4c4ff}.flex{margin-bottom:18px}i{display:grid;place-items:center;border-radius:11px;width:39px;height:39px;color:white;font:bold italic 22px Georgia}aside{display:flex;flex-direction:column}aside b{font-size:24px;letter-spacing:-.8px;margin:14px 0 6px}aside p{font-size:14px;color:#52607b}button{background:#2948d6;color:white;padding:14px;border:none;margin-top:auto}button:hover{background:#1932ad}footer{margin:18px 0 36px;font-size:13px;color:#53627c}em{font:600 12px system-ui;letter-spacing:1px;color:#2648d3}aside small{text-align:center;margin-top:10px}
+@media(max-width:760px){main>div{grid-template-columns:1fr}section{flex-wrap:wrap;padding:18px}section b{font-size:18px}section div:last-child{width:100%;border-top:1px dashed #ffffff66;padding-top:8px}section div:last-child b{display:inline;font-size:14px}article{padding:14px}.flex{flex-wrap:wrap}.row{gap:8px;font-size:14px}nav small{font-size:11px}}
+</style>
+<header><nav><strong><span>◩</span> Parcel Pick</strong><small>Interactive demo · Mock data</small></nav></header>
+<main><h1>Choose a shipping service</h1><p>Change the delivery deadline to find the lowest rate that gets there on time.</p>
+<section><div><small>FROM</small><b>Chicago</b>Illinois</div>
+<svg viewBox="0 0 200 80" aria-hidden="true"><path d="M6 42H194" stroke="white" stroke-dasharray="4 5"/><g fill="#c4ff85"><circle cx="6" cy="42" r="5"/><circle cx="194" cy="42" r="5"/><path d="M100 4l32 17-32 17-32-17Z"/></g><path fill="#90db65" d="M68 24l30 16v35L68 58Z"/><path fill="#5ca941" d="M102 40l30-16v34l-30 17Z"/><path fill="white" d="M80 15l8-4 32 17v15l-8 4V32Z"/></svg>
+<div><small>TO</small><b>Detroit</b>Michigan</div><div><small>ORDER #4821</small> <b>2.4 lb</b> · 12 × 9 × 4 in</div></section>
+<div><article><div class="flex"><h2>Carrier rates</h2><label>Deliver by <select id="day"><option value="0">Today, Jun 8</option><option value="1">Tue, Jun 9</option><option value="2" selected>Wed, Jun 10</option><option value="3">Thu, Jun 11</option></select></label></div><div id="rates"></div></article>
+<aside aria-live="polite" id="summary"></aside></div>
+<footer>Simulated ship date · Monday, June 8, 2026 &nbsp; · &nbsp; <a href="https://github.com/vectornomad/parcel-pick#readme">Source &amp; assumptions ↗</a></footer></main>
+<script>
+const quotes=[['Drift Ground',3,620,'#95512d'],['Relay Plus',2,840,'#2950ce'],['Summit Air',2,975,'#087761'],['Bolt Express',1,1490,'#803aca']]
+const money=c=>'$'+(c/100).toFixed(2)
+const day=document.querySelector('select'), panel=document.querySelector('aside')
+function render(booked=false){
+ const eligible=quotes.filter(q=>q[1]<=Number(day.value)).sort((a,b)=>a[2]-b[2]||a[1]-b[1])
+ const [pick,next]=eligible
+ day.disabled=booked
+ document.querySelector('#rates').innerHTML=quotes.map(q=>{
+ const [name,d,c,color]=q
+ return '<div class="row '+(q===pick?'best':'')+'"><i style="background:'+color+'">'+name[0]+'</i><div><b>'+name+'</b><small>'+day.options[d].text+' · '+(q===pick?(booked?'Booked':'Best rate'):d>day.value?'Too late':'On time')+'</small></div><b>'+money(c)+'</b></div>'
+ }).join('')
+ if(!pick){panel.innerHTML='<em>NO MATCH</em><b>No same-day service</b><p>The earliest arrival is Tuesday, June 9. Choose a later deadline to continue.</p>';return}
+ const reason=next?'Saves '+money(next[2]-pick[2])+' compared with '+next[0]+', the next cheapest on-time option.':'Only this service meets the deadline.'
+ panel.innerHTML='<em>'+(booked?'✓ DEMO LABEL CREATED':'RECOMMENDED SERVICE')+'</em><b>'+pick[0]+'</b><p>Arrives '+day.options[pick[1]].text+'</p><p>'+(booked?'DEMO-4821-0'+pick[1]+'<br>Chicago → Detroit · '+money(pick[2])+'<br>Sample only. Invalid for shipping.':reason)+'</p><button>'+(booked?'Reset demo':'Book mock label · '+money(pick[2]))+'</button><small>No payment or real shipment</small>'
+ panel.querySelector('button').onclick=()=>{if(booked)day.value='2';render(!booked)}
+}
+day.onchange=()=>render()
+render()
+</script></html>
